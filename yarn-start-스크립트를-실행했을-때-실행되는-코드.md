@@ -1,5 +1,5 @@
 > Next.js 프로젝트를 세팅한 뒤 yarn start 스크립트를 실행했을 때 실행되는 코드를 nextjs github 레포지토리에서 찾은 뒤, 해당 파일에 대한 간단한 설명을 첨부해주세요.
-
+# localhost:3000
 ## HTML 
 <details>
 <summary>HTML</summary>
@@ -217,3 +217,81 @@ export async function renderToHTML() {
 
 
 ### [client](https://github.com/vercel/next.js/tree/canary/packages/next/client)
+- [next.js](https://github.com/vercel/next.js/blob/canary/packages/next/client/next.js) 
+
+```js 
+import { initialize, hydrate, version, router, emitter } from './'
+
+window.next = {
+  version,
+  // router is initialized later so it has to be live-binded
+  get router() {
+    return router
+  },
+  emitter,
+}
+
+initialize({})
+  .then(() => hydrate())
+  .catch(console.error)
+
+```
+
+- [index.tsx](https://github.com/vercel/next.js/blob/canary/packages/next/client/index.tsx) 
+```ts 
+export async function initialize(opts: { webpackHMR?: any } = {}): Promise<{...}> {
+// ...
+
+  initialData = JSON.parse(
+    document.getElementById("__NEXT_DATA__")!.textContent!
+  );
+  window.__NEXT_DATA__ = initialData;
+
+// ...
+
+  appElement = document.getElementById("__next");
+  return { assetPrefix: prefix };
+}
+
+function renderApp(App: AppComponent, appProps: AppProps){...}
+
+function AppContainer(...)
+
+function renderReactElement(
+  domEl: HTMLElement,
+  fn: (cb: () => void) => JSX.Element
+){
+
+// ...
+
+  if (process.env.__NEXT_REACT_ROOT) {
+    if (!reactRoot) {
+      // Unlike with createRoot, you don't need a separate root.render() call here
+      reactRoot = ReactDOM.hydrateRoot(domEl, reactEl);
+      // TODO: Remove shouldHydrate variable when React 18 is stable as it can depend on `reactRoot` existing
+      shouldHydrate = false;
+    } else {
+      const startTransition = (React as any).startTransition;
+      startTransition(() => {
+        reactRoot.render(reactEl);
+      });
+    }
+  } else {
+    // The check for `.hydrate` is there to support React alternatives like preact
+    if (shouldHydrate) {
+      ReactDOM.hydrate(reactEl, domEl);
+      shouldHydrate = false;
+    } else {
+      ReactDOM.render(reactEl, domEl);
+    }
+  }
+}
+
+function Root(...)
+
+function doRender(input: RenderRouteInfo): Promise<any> {...}
+
+async function render(renderingProps: RenderRouteInfo): Promise<void> {...}
+
+export async function hydrate(opts?: { beforeRender?: () => Promise<void> }) {...}
+```
