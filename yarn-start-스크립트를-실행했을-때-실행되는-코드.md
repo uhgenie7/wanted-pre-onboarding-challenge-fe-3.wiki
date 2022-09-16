@@ -155,57 +155,28 @@
 ## 코드 분석
 ### [server](https://github.com/vercel/next.js/tree/canary/packages/next/server)
 - [render.tsx](https://github.com/vercel/next.js/blob/canary/packages/next/server/render.tsx) 
-
 ```ts 
 export async function renderToHTML() {
 // ...
+  const AppContainer = ({ children }: { children: JSX.Element }) => (...)
 
-  const AppContainerWithIsomorphicFiberStructure: React.FC<{
-    children: JSX.Element;
-  }> = ({ children }) => {
-    return (
-      <>
-        {/* <Head/> */}
-        <Noop />
-        <AppContainer>
-          <>
-            {/* <ReactDevOverlay/> */}
-            {dev ? (
-              <>
-                {children}
-                <Noop />
-              </>
-            ) : (
-              children
-            )}
-            {/* <RouteAnnouncer/> */}
-            <Noop />
-          </>
-        </AppContainer>
-      </>
-    );
-  };
+  const AppContainerWithIsomorphicFiberStructure: React.FC<{...}> = ({children}) => {return(...)}
 
-// ...
-
-    const Body = ({ children }: { children: JSX.Element }) => {
+  const Body = ({ children }: { children: JSX.Element }) => {
     return inAmpMode ? children : <div id="__next">{children}</div>;
   };
 
-  /**
-   * Rules of Static & Dynamic HTML:
-   *
-   *    1.) We must generate static HTML unless the caller explicitly opts
-   *        in to dynamic HTML support.
-   *
-   *    2.) If dynamic HTML support is requested, we must honor that request
-   *        or throw an error. It is the sole responsibility of the caller to
-   *        ensure they aren't e.g. requesting dynamic HTML for an AMP page.
-   *
-   * These rules help ensure that other existing features like request caching,
-   * coalescing, and ISR continue working as intended.
-   */
-
+  const renderDocument = async () => {
+    async function loadDocumentInitialProps(
+      renderShell?: (
+        _App: AppType,
+        _Component: NextComponentType
+      ) => Promise<ReactReadableStream>
+    ) {
+      const renderPage: RenderPage = (
+        options: ComponentsEnhancer = {}
+      ): RenderPageResult | Promise<RenderPageResult> => {
+      
 // ...
 
         const html = ReactDOMServer.renderToString(
@@ -218,10 +189,14 @@ export async function renderToHTML() {
             </AppContainerWithIsomorphicFiberStructure>
           </Body>
         );
-        return { html, head };
-}
 
 // ...
+  }
+
+  const documentResult = await renderDocument();
+
+  const htmlProps: HtmlProps = {...};
+
   const document = (
     <AmpStateContext.Provider value={ampState}>
       <HtmlContext.Provider value={htmlProps}>
@@ -231,7 +206,14 @@ export async function renderToHTML() {
   );
 
   const documentHTML = ReactDOMServer.renderToStaticMarkup(document);
+
+  const [renderTargetPrefix, renderTargetSuffix] = documentHTML.split(
+    "<next-js-internal-body-render-target></next-js-internal-body-render-target>"
+  );
+
+}
 ```
+
 
 
 ### [client](https://github.com/vercel/next.js/tree/canary/packages/next/client)
