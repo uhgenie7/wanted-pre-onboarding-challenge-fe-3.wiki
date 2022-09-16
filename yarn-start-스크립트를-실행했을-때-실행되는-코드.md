@@ -1,9 +1,6 @@
 > Next.js 프로젝트를 세팅한 뒤 yarn start 스크립트를 실행했을 때 실행되는 코드를 nextjs github 레포지토리에서 찾은 뒤, 해당 파일에 대한 간단한 설명을 첨부해주세요.
 
-## 화면
-![화면](https://user-images.githubusercontent.com/72803184/190556074-53450b18-943a-449b-9451-68cb1d0072a1.png)
-
-## 해당페이지의 HTML 
+## HTML 
 <details>
 <summary>HTML</summary>
 <div markdown="1">
@@ -153,6 +150,88 @@
 
 # NextJs Github Repo
 ## 레포지토리
-[next.js create-next-app](https://github.com/vercel/next.js/tree/canary/packages/create-next-app)
+[next.js/packages/next](https://github.com/vercel/next.js/tree/canary/packages/next)
 
 ## 코드 분석
+### [server](https://github.com/vercel/next.js/tree/canary/packages/next/server)
+- [render.tsx](https://github.com/vercel/next.js/blob/canary/packages/next/server/render.tsx) 
+
+```ts 
+export async function renderToHTML() {
+// ...
+
+  const AppContainerWithIsomorphicFiberStructure: React.FC<{
+    children: JSX.Element;
+  }> = ({ children }) => {
+    return (
+      <>
+        {/* <Head/> */}
+        <Noop />
+        <AppContainer>
+          <>
+            {/* <ReactDevOverlay/> */}
+            {dev ? (
+              <>
+                {children}
+                <Noop />
+              </>
+            ) : (
+              children
+            )}
+            {/* <RouteAnnouncer/> */}
+            <Noop />
+          </>
+        </AppContainer>
+      </>
+    );
+  };
+
+// ...
+
+    const Body = ({ children }: { children: JSX.Element }) => {
+    return inAmpMode ? children : <div id="__next">{children}</div>;
+  };
+
+  /**
+   * Rules of Static & Dynamic HTML:
+   *
+   *    1.) We must generate static HTML unless the caller explicitly opts
+   *        in to dynamic HTML support.
+   *
+   *    2.) If dynamic HTML support is requested, we must honor that request
+   *        or throw an error. It is the sole responsibility of the caller to
+   *        ensure they aren't e.g. requesting dynamic HTML for an AMP page.
+   *
+   * These rules help ensure that other existing features like request caching,
+   * coalescing, and ISR continue working as intended.
+   */
+
+// ...
+
+        const html = ReactDOMServer.renderToString(
+          <Body>
+            <AppContainerWithIsomorphicFiberStructure>
+              {renderPageTree(EnhancedApp, EnhancedComponent, {
+                ...props,
+                router,
+              })}
+            </AppContainerWithIsomorphicFiberStructure>
+          </Body>
+        );
+        return { html, head };
+}
+
+// ...
+  const document = (
+    <AmpStateContext.Provider value={ampState}>
+      <HtmlContext.Provider value={htmlProps}>
+        {documentResult.documentElement(htmlProps)}
+      </HtmlContext.Provider>
+    </AmpStateContext.Provider>
+  );
+
+  const documentHTML = ReactDOMServer.renderToStaticMarkup(document);
+```
+
+
+### [client](https://github.com/vercel/next.js/tree/canary/packages/next/client)
