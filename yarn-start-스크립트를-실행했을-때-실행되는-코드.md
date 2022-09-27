@@ -294,4 +294,6 @@ function doRender(input: RenderRouteInfo): Promise<any> {...}
 async function render(renderingProps: RenderRouteInfo): Promise<void> {...}
 
 export async function hydrate(opts?: { beforeRender?: () => Promise<void> }) {...}
+
+function _hydrate() {}
 ```
