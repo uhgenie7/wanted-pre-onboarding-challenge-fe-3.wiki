@@ -1,4 +1,6 @@
 > Next.js 프로젝트를 세팅한 뒤 yarn start 스크립트를 실행했을 때 실행되는 코드를 nextjs github 레포지토리에서 찾은 뒤, 해당 파일에 대한 간단한 설명을 첨부해주세요.
+## [링크](https://jineecode.tistory.com/286)
+---
 # localhost:3000
 ## HTML 
 <details>
